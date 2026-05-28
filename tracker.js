@@ -53,6 +53,27 @@ function monthLabel(monthKey) {
   return `${names[Number(month) - 1]} ${year}`;
 }
 
+function monthFromParts(year, monthNumber) {
+  return `${year}-${String(monthNumber).padStart(2, "0")}`;
+}
+
+function monthOptions() {
+  return [
+    { value: "01", label: "Janvier" },
+    { value: "02", label: "Fevrier" },
+    { value: "03", label: "Mars" },
+    { value: "04", label: "Avril" },
+    { value: "05", label: "Mai" },
+    { value: "06", label: "Juin" },
+    { value: "07", label: "Juillet" },
+    { value: "08", label: "Aout" },
+    { value: "09", label: "Septembre" },
+    { value: "10", label: "Octobre" },
+    { value: "11", label: "Novembre" },
+    { value: "12", label: "Decembre" }
+  ];
+}
+
 function ensureMonthState(monthKey) {
   if (!data.months[monthKey]) data.months[monthKey] = {};
   const state = data.months[monthKey];
@@ -146,6 +167,8 @@ function setNote(qid, pi, value) {
 function renderMonthControls() {
   const select = document.getElementById("month-select");
   const info = document.getElementById("month-info");
+  const addYear = document.getElementById("add-month-year");
+  const addMonth = document.getElementById("add-month-number");
   const months = sortedMonths();
 
   select.innerHTML = months.map((month) => (
@@ -159,6 +182,18 @@ function renderMonthControls() {
     if (v.r !== "untested") tested += 1;
   });
   info.textContent = `Mois actif: ${monthLabel(data.selectedMonth)} - ${tested}/${total} tests`;
+
+  const currentYear = new Date().getFullYear();
+  const yearValues = [];
+  for (let year = currentYear - 3; year <= currentYear + 3; year += 1) {
+    yearValues.push(String(year));
+  }
+  addYear.innerHTML = yearValues.map((year) => `<option value="${year}">${year}</option>`).join("");
+  addMonth.innerHTML = monthOptions().map((month) => `<option value="${month.value}">${month.label}</option>`).join("");
+
+  const [selectedYear, selectedMonth] = data.selectedMonth.split("-");
+  if (yearValues.includes(selectedYear)) addYear.value = selectedYear;
+  addMonth.value = selectedMonth;
 }
 
 function renderSidebar() {
@@ -243,10 +278,14 @@ function render() {
   document.getElementById("role-pill").textContent = isAdmin ? "admin" : "visiteur";
 
   const addMonthBtn = document.getElementById("add-month-btn");
-  const monthInput = document.getElementById("month-input");
+  const addMonthYear = document.getElementById("add-month-year");
+  const addMonthNumber = document.getElementById("add-month-number");
+  const deleteMonthBtn = document.getElementById("delete-month-btn");
   const resetBtn = document.getElementById("reset-btn");
   addMonthBtn.disabled = !isAdmin;
-  monthInput.disabled = !isAdmin;
+  addMonthYear.disabled = !isAdmin;
+  addMonthNumber.disabled = !isAdmin;
+  deleteMonthBtn.disabled = !isAdmin || sortedMonths().length <= 1;
   resetBtn.disabled = !isAdmin;
 
   renderMonthControls();
@@ -322,10 +361,27 @@ async function bootstrap() {
 
   document.getElementById("add-month-btn").addEventListener("click", () => {
     if (!isAdmin) return;
-    const value = document.getElementById("month-input").value;
+    const year = document.getElementById("add-month-year").value;
+    const month = document.getElementById("add-month-number").value;
+    const value = monthFromParts(year, month);
     if (!value) return;
     ensureMonthState(value);
     data.selectedMonth = value;
+    render();
+    scheduleSave();
+  });
+
+  document.getElementById("delete-month-btn").addEventListener("click", () => {
+    if (!isAdmin) return;
+    const months = sortedMonths();
+    if (months.length <= 1) {
+      window.alert("Impossible de supprimer le dernier mois.");
+      return;
+    }
+    const target = data.selectedMonth;
+    if (!window.confirm(`Supprimer le mois ${monthLabel(target)} ?`)) return;
+    delete data.months[target];
+    data.selectedMonth = sortedMonths()[sortedMonths().length - 1];
     render();
     scheduleSave();
   });
