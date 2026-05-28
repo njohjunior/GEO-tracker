@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau GEO - Synergie Barber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header>
+      <div class="header-left">
+        <h1>GEO Baseline Tracker</h1>
+        <p>Mode equipe · donnees partagees · suivi multi-mois</p>
+        <p class="role-line">Role actif: <span id="role-pill" class="role-pill"></span></p>
+      </div>
+      <div class="header-right">
+        <button class="btn" id="logout-btn">Deconnexion</button>
+        <button class="btn" id="reset-btn">Reinitialiser</button>
+        <button class="btn primary" id="export-btn">Exporter CSV</button>
+      </div>
+    </header>
+    <section class="month-bar">
+      <div class="month-bar-group">
+        <label for="month-select">Mois actif</label>
+        <select id="month-select"></select>
+      </div>
+      <div class="month-bar-group">
+        <label for="month-input">Ajouter un mois</label>
+        <div class="month-input-wrap">
+          <input id="month-input" type="month">
+          <button class="btn" id="add-month-btn">Ajouter</button>
+        </div>
+      </div>
+      <div class="month-info" id="month-info"></div>
+    </section>
+    <div id="readonly-banner" class="readonly-banner hidden">Mode visiteur: consultation uniquement. Aucune modification n'est autorisee.</div>
+    <div class="stats-bar" id="stats-bar"></div>
+    <div class="main">
+      <div class="sidebar">
+        <div class="sidebar-title">Plateformes</div>
+        <div id="sidebar-tabs"></div>
+      </div>
+      <div class="content">
+        <div class="platform-header">
+          <h2 id="platform-title"></h2>
+          <div class="progress-wrap">
+            <span class="platform-meta" id="platform-progress">0/15</span>
+            <div class="progress-bar"><div class="progress-fill" id="pf-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div id="table-wrap"></div>
+        <div class="legend">
+          <span class="leg"><span class="leg-dot green"></span>Cite</span>
+          <span class="leg"><span class="leg-dot red"></span>Non cite</span>
+          <span class="leg"><span class="leg-dot amber"></span>Incorrect</span>
+          <span class="leg"><span class="leg-dot muted"></span>Non teste</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="./tracker.js"></script>
+</body>
+</html>

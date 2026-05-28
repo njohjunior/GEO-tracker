@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - GEO Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="auth-screen">
+    <form id="login-form" class="auth-card">
+      <h1>GEO Team Tracker</h1>
+      <p>Connectez-vous pour gérer et partager les résultats.</p>
+      <label for="username">Nom d'utilisateur</label>
+      <input id="username" name="username" type="text" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Se connecter</button>
+      <div id="auth-error" class="auth-error"></div>
+      <div class="auth-hint">Comptes: <code>admin/admin</code> (edition) · <code>visiteur/visiteur</code> (lecture seule)</div>
+    </form>
+  </div>
+  <script src="./login.js"></script>
+</body>
+</html>
