@@ -1,14 +1,13 @@
 {
   "name": "geo-tracker-synergie-barber",
-  "version": "2.0.0",
-  "description": "Simple GEO tracker with Vercel API login and shared storage",
-  "main": "server.js",
+  "version": "3.0.0",
+  "description": "GEO tracker — Vercel + Supabase",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js"
+    "dev": "npx vercel dev",
+    "start": "npx vercel dev"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "@upstash/redis": "^1.35.6"
+    "@supabase/supabase-js": "^2.49.1",
+    "jsonwebtoken": "^9.0.2"
   }
 }

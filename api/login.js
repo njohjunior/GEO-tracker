@@ -1,35 +1,26 @@
-const { ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_TTL_SECONDS } = require("./_lib/constants");
-const { readJsonBody } = require("./_lib/json");
-const { setSessionCookie } = require("./_lib/cookie");
-const { createSession } = require("./_lib/session");
+const { authenticate, signSession } = require("../lib/auth");
+const { setSessionCookie } = require("../lib/cookies");
+const { readJsonBody } = require("../lib/json");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
-    res.statusCode = 405;
-    res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ error: "Method not allowed" }));
+    res.status(405).json({ error: "Method not allowed" });
     return;
   }
 
   try {
     const body = await readJsonBody(req);
-    const ok = body.username === ADMIN_USERNAME && body.password === ADMIN_PASSWORD;
-    if (!ok) {
-      res.statusCode = 401;
-      res.setHeader("Content-Type", "application/json");
-      res.end(JSON.stringify({ error: "Invalid credentials" }));
+    const user = authenticate(body.username, body.password);
+    if (!user) {
+      res.status(401).json({ error: "Invalid credentials" });
       return;
     }
 
-    const token = await createSession();
-    setSessionCookie(res, token, SESSION_TTL_SECONDS);
-
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ authenticated: true }));
+    const token = signSession(user);
+    setSessionCookie(res, req, token);
+    res.status(200).json({ authenticated: true, role: user.role });
   } catch (error) {
-    res.statusCode = 400;
-    res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ error: error.message || "Bad request" }));
+    console.error(error);
+    res.status(500).json({ error: error.message || "Server error" });
   }
 };

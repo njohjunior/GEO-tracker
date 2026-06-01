@@ -1,5 +1,7 @@
+const fetchOpts = { credentials: "same-origin" };
+
 async function checkSession() {
-  const res = await fetch("/api/session");
+  const res = await fetch("/api/session", fetchOpts);
   if (!res.ok) return false;
   const json = await res.json();
   return Boolean(json.authenticated);
@@ -7,6 +9,7 @@ async function checkSession() {
 
 async function login(username, password) {
   const res = await fetch("/api/login", {
+    ...fetchOpts,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password })

@@ -85,6 +85,24 @@ function ensureMonthState(monthKey) {
   });
 }
 
+function monthHasEntries(monthKey) {
+  const state = data.months[monthKey];
+  if (!state) return false;
+  return Object.values(state).some((cell) => cell.r !== "untested" || String(cell.n || "").trim());
+}
+
+function pickBestSelectedMonth() {
+  const months = sortedMonths();
+  if (!months.length) return currentMonthValue();
+  if (data.selectedMonth && data.months[data.selectedMonth] && monthHasEntries(data.selectedMonth)) {
+    return data.selectedMonth;
+  }
+  for (let i = months.length - 1; i >= 0; i -= 1) {
+    if (monthHasEntries(months[i])) return months[i];
+  }
+  return data.selectedMonth && data.months[data.selectedMonth] ? data.selectedMonth : months[months.length - 1];
+}
+
 function ensureDataShape() {
   if (!data || typeof data !== "object") data = { months: {}, selectedMonth: "" };
   if (!data.months || typeof data.months !== "object") data.months = {};
@@ -105,7 +123,7 @@ function ensureDataShape() {
     });
   }
 
-  if (!data.selectedMonth) data.selectedMonth = currentMonthValue();
+  data.selectedMonth = pickBestSelectedMonth();
   ensureMonthState(data.selectedMonth);
 }
 
@@ -132,10 +150,13 @@ function scheduleSave() {
   saveTimer = setTimeout(saveOnline, 700);
 }
 
+const fetchOpts = { credentials: "same-origin" };
+
 async function saveOnline() {
   if (!isAdmin) return;
   try {
     const res = await fetch("/api/tracker-data", {
+      ...fetchOpts,
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ state: data })
@@ -321,7 +342,7 @@ function exportCSV() {
 }
 
 async function checkSession() {
-  const res = await fetch("/api/session");
+  const res = await fetch("/api/session", fetchOpts);
   if (!res.ok) return null;
   const json = await res.json();
   if (!json.authenticated) return null;
@@ -329,8 +350,11 @@ async function checkSession() {
 }
 
 async function loadData() {
-  const res = await fetch("/api/tracker-data");
-  if (res.status === 401) return false;
+  const res = await fetch("/api/tracker-data", fetchOpts);
+  if (res.status === 401) {
+    window.location.replace("/login");
+    return false;
+  }
   if (!res.ok) throw new Error("Erreur de chargement des donnees.");
   const json = await res.json();
   data = json.state || { months: {}, selectedMonth: "" };
@@ -340,7 +364,7 @@ async function loadData() {
 }
 
 async function logout() {
-  await fetch("/api/logout", { method: "POST" });
+  await fetch("/api/logout", { ...fetchOpts, method: "POST" });
 }
 
 async function bootstrap() {
